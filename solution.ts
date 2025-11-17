@@ -2,21 +2,28 @@
 function formatValue(value: string | number | boolean): string | number | boolean {
   if (typeof value === "string") {
     return value.toUpperCase();
-  } else if (typeof value === "number") {
-    return value * 10;
-  } else {
-    return !value;
   }
+
+  if (typeof value === "number") {
+    return value * 10;
+  }
+
+  return value ? false : true;
 }
 
 
 function getLength(value: string | any[]): number {
-  if (typeof value === "string") {
+  const isString = typeof value === "string";
+  const isArray = Array.isArray(value);
+
+  if (isString) {
     return value.length;
   }
-  if (Array.isArray(value)) {
+
+  if (isArray) {
     return value.length;
   }
+
   return 0;
 }
 
@@ -31,27 +38,45 @@ class Person {
   }
 
   getDetails(): string {
-    return `Name: ${this.name}, Age: ${this.age}`;
+    const formattedName = this.name;
+    const formattedAge = this.age;
+    return `Name: ${formattedName}, Age: ${formattedAge}`;
   }
 }
 
 
-type Item = { title: string; rating: number };
+type RatedItem = { title: string; rating: number };
 
-function filterByRating(items: Item[]): Item[] {
-  return items.filter(item => item.rating >= 4);
+function filterByRating(items: RatedItem[]): RatedItem[] {
+  const filtered: RatedItem[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].rating >= 4) {
+      filtered.push(items[i]);
+    }
+  }
+
+  return filtered;
 }
 
 
-type User = {
+type UserType = {
   id: number;
   name: string;
   email: string;
   isActive: boolean;
 };
 
-function filterActiveUsers(users: User[]): User[] {
-  return users.filter(user => user.isActive);
+function filterActiveUsers(users: UserType[]): UserType[] {
+  const activeList: UserType[] = [];
+
+  for (const user of users) {
+    if (user.isActive === true) {
+      activeList.push(user);
+    }
+  }
+
+  return activeList;
 }
 
 
@@ -63,63 +88,62 @@ interface Book {
 }
 
 function printBookDetails(book: Book): void {
-  const availability = book.isAvailable ? "Yes" : "No";
-  console.log(
-    `Title: ${book.title}, Author: ${book.author}, Published: ${book.publishedYear}, Available: ${availability}`
-  );
+  const availableText = book.isAvailable ? "Yes" : "No";
+  const line =
+    `Title: ${book.title}, Author: ${book.author}, ` +
+    `Published: ${book.publishedYear}, Available: ${availableText}`;
+
+  console.log(line);
 }
 
 function getUniqueValues(
-  arr1: (string | number)[],
-  arr2: (string | number)[]
+  a: (string | number)[],
+  b: (string | number)[]
 ): (string | number)[] {
-  const result: (string | number)[] = [];
-  for (let i = 0; i < arr1.length; i++) {
-    let exists = false;
-    for (let j = 0; j < result.length; j++) {
-      if (result[j] === arr1[i]) {
-        exists = true;
+  const combined = [...a, ...b];
+  const uniques: (string | number)[] = [];
+
+  for (let i = 0; i < combined.length; i++) {
+    let alreadyIn = false;
+
+    for (let j = 0; j < uniques.length; j++) {
+      if (uniques[j] === combined[i]) {
+        alreadyIn = true;
         break;
       }
     }
-    if (!exists) {
-      result[result.length] = arr1[i];
-    }
-  }
-  for (let i = 0; i < arr2.length; i++) {
-    let exists = false;
-    for (let j = 0; j < result.length; j++) {
-      if (result[j] === arr2[i]) {
-        exists = true;
-        break;
-      }
-    }
-    if (!exists) {
-      result[result.length] = arr2[i];
+
+    if (!alreadyIn) {
+      uniques.push(combined[i]);
     }
   }
 
-  return result;
+  return uniques;
 }
 
 
-type Product = {
+type ProductType = {
   name: string;
   price: number;
   quantity: number;
   discount?: number;
 };
 
-function calculateTotalPrice(products: Product[]): number {
+function calculateTotalPrice(products: ProductType[]): number {
   if (products.length === 0) return 0;
 
-  return products
-    .map(product => {
-      const base = product.price * product.quantity;
-      if (product.discount !== undefined) {
-        return base - (base * product.discount) / 100;
-      }
-      return base;
-    })
-    .reduce((sum, val) => sum + val, 0);
+  let total = 0;
+
+  for (const product of products) {
+    const productCost = product.price * product.quantity;
+
+    if (product.discount !== undefined) {
+      const reduced = productCost - (productCost * product.discount) / 100;
+      total += reduced;
+    } else {
+      total += productCost;
+    }
+  }
+
+  return total;
 }
